@@ -3,9 +3,9 @@ import random
 
 class FlowChanger(ast.NodeTransformer):
     def makePredicate(self):
-
-        a = random.randint(2, 30)
-        b = random.randint(2, 30)
+      
+        a = random.randint(2, 1000000)
+        b = random.randint(2, 1000000)
         value = a * b
 
         predicate = ast.Compare(
@@ -16,7 +16,7 @@ class FlowChanger(ast.NodeTransformer):
         return predicate
 
     def wrapAssignments(self, body):
-
+       
         wrapped = []
         for statement in body:
             if isinstance(statement, ast.Assign):
@@ -29,7 +29,7 @@ class FlowChanger(ast.NodeTransformer):
 
     def visit_Module(self, node):
         node.body = self.wrapAssignments(node.body)
-
+       
         return self.generic_visit(node)
 
     def visit_FunctionDef(self, node):

@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
 from protection.fileobfuscator import Obfuscator
@@ -8,30 +8,27 @@ BG = "#0a0a0a"
 FG = "#eeeeee"
 MUTED = "#808080"
 PRIMARY = "#fab283"
+ACCENT = "#9d7cd8"
 PANEL = "#171717"
-
-OPTION_BG = "#111111"
+BORDER = "#2b2b2b"
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
 
         self.currentFile = None
-
         self.hideStrings = tk.BooleanVar(value=True)
         self.hideFlow = tk.BooleanVar(value=False)
-        self.hideNames = tk.BooleanVar(value=True)
-        self.hideProxy = tk.BooleanVar(value=True)
 
         self.title("Python Simple Obfuscator")
-        self.geometry("520x440")
+        self.geometry("520x380")
         self.resizable(False, False)
         self.configure(bg=BG)
 
         self.buildUi()
 
     def buildUi(self):
-
+        
         mainFrame = tk.Frame(self, bg=BG, padx=24, pady=22)
         mainFrame.pack(fill="both", expand=True)
 
@@ -60,10 +57,23 @@ class App(tk.Tk):
         optionsFrame = tk.Frame(mainFrame, bg=BG)
         optionsFrame.pack(anchor="w", pady=(0, 16))
 
-        self.addOption(optionsFrame, "String obfuscation (base64)", self.hideStrings)
-        self.addOption(optionsFrame, "Control flow obfuscation", self.hideFlow)
-        self.addOption(optionsFrame, "Name obfuscation (renamer)", self.hideNames)
-        self.addOption(optionsFrame, "Function proxy (call dispatcher)", self.hideProxy)
+        stringsCheck = tk.Checkbutton(optionsFrame,
+                                      text="String obfuscation (base64)",
+                                      variable=self.hideStrings,
+                                      bg=BG, fg=FG, selectcolor="#111111",
+                                      activebackground=BG, activeforeground=FG,
+                                      relief="flat", cursor="hand2",
+                                      font=("Segoe UI", 9))
+        stringsCheck.pack(anchor="w")
+
+        flowCheck = tk.Checkbutton(optionsFrame,
+                                   text="Control flow obfuscation",
+                                   variable=self.hideFlow,
+                                   bg=BG, fg=FG, selectcolor="#111111",
+                                   activebackground=BG, activeforeground=FG,
+                                   relief="flat", cursor="hand2",
+                                   font=("Segoe UI", 9))
+        flowCheck.pack(anchor="w", pady=(4, 0))
 
         obfuscateBtn = tk.Button(mainFrame, text="Obfuscate file",
                                  command=self.obfuscate,
@@ -78,29 +88,19 @@ class App(tk.Tk):
                         bg=BG, fg=MUTED, font=("Segoe UI", 8))
         note.pack(anchor="w", pady=(16, 0))
 
-    def addOption(self, frame, label, variable):
-
-        check = tk.Checkbutton(frame, text=label, variable=variable,
-                               bg=BG, fg=FG, selectcolor=OPTION_BG,
-                               activebackground=BG, activeforeground=FG,
-                               relief="flat", cursor="hand2",
-                               font=("Segoe UI", 9))
-        check.pack(anchor="w", pady=(4, 0))
-
     def openFile(self):
 
-        chosen = filedialog.askopenfilename(
+        f = filedialog.askopenfilename(
             title="Choose a Python file",
             filetypes=[("Python files", "*.py"), ("All files", "*.*")],
         )
-        if not chosen:
+        if not f:
             return
 
-        self.currentFile = Path(chosen)
+        self.currentFile = Path(f)
         self.status.set("Loaded: " + self.currentFile.name)
 
     def obfuscate(self):
-
         if self.currentFile is None:
             messagebox.showwarning("No file", "Open a .py file first.")
             return
@@ -109,19 +109,12 @@ class App(tk.Tk):
             obfuscator = Obfuscator()
             outputFile = obfuscator.saveFile(self.currentFile,
                                              self.hideStrings.get(),
-                                             self.hideFlow.get(),
-                                             self.hideNames.get(),
-                                             self.hideProxy.get())
-        except ValueError as problem:
-
-            messagebox.showerror("Something went wrong", str(problem))
-            return
+                                             self.hideFlow.get())
         except SyntaxError:
-            messagebox.showerror("Invalid Python", "This file cannot be read as python code.")
+            messagebox.showerror("Invalid Python", "Could not read this file as Python.")
             return
-        except Exception as error:
-
-            messagebox.showerror("Unexpected problem", str(error))
+        except UnicodeDecodeError:
+            messagebox.showerror("Encoding error", "Only UTF-8 files are supported.")
             return
 
         self.status.set("Done! Wrote " + outputFile.name + " in the same folder.")

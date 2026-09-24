@@ -2,10 +2,9 @@ import ast
 import builtins
 import keyword
 import random
-from string import hexdigits
+import string
 
-STARTS = "ABCDEF"
-REST = hexdigits.upper()
+LETTERS = string.ascii_lowercase
 
 class Renamer(ast.NodeTransformer):
     def __init__(self):
@@ -67,13 +66,8 @@ class Renamer(ast.NodeTransformer):
     def makeName(self):
 
         while True:
-            parts = [random.choice(STARTS)] + random.choices(REST, k=7)
-
-            if "8" not in parts:
-                spot = random.randint(1, len(parts) - 1)
-                parts[spot] = "8"
-
-            candidate = "".join(parts)
+            length = random.randint(1, 4)
+            candidate = "".join(random.choice(LETTERS) for _ in range(length))
             if candidate in self.taken:
                 continue
             if candidate in keyword.kwlist:
@@ -119,23 +113,9 @@ class Renamer(ast.NodeTransformer):
         return self.generic_visit(node)
 
     def visit_Global(self, node):
-
-        newNames = []
-        for name in node.names:
-            if name in self.renamed:
-                newNames.append(self.renamed[name])
-            else:
-                newNames.append(name)
-        node.names = newNames
+        node.names = [self.renamed.get(name, name) for name in node.names]
         return node
 
     def visit_Nonlocal(self, node):
-
-        newNames = []
-        for name in node.names:
-            if name in self.renamed:
-                newNames.append(self.renamed[name])
-            else:
-                newNames.append(name)
-        node.names = newNames
+        node.names = [self.renamed.get(name, name) for name in node.names]
         return node
