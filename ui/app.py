@@ -19,9 +19,11 @@ class App(tk.Tk):
         self.currentFile = None
         self.hideStrings = tk.BooleanVar(value=True)
         self.hideFlow = tk.BooleanVar(value=False)
+        self.hideNames = tk.BooleanVar(value=True)
+        self.hideProxy = tk.BooleanVar(value=True)
 
         self.title("Python Simple Obfuscator")
-        self.geometry("520x380")
+        self.geometry("520x440")
         self.resizable(False, False)
         self.configure(bg=BG)
 
@@ -75,6 +77,24 @@ class App(tk.Tk):
                                    font=("Segoe UI", 9))
         flowCheck.pack(anchor="w", pady=(4, 0))
 
+        namesCheck = tk.Checkbutton(optionsFrame,
+                                    text="Name obfuscation",
+                                    variable=self.hideNames,
+                                    bg=BG, fg=FG, selectcolor="#111111",
+                                    activebackground=BG, activeforeground=FG,
+                                    relief="flat", cursor="hand2",
+                                    font=("Segoe UI", 9))
+        namesCheck.pack(anchor="w", pady=(4, 0))
+
+        proxyCheck = tk.Checkbutton(optionsFrame,
+                                    text="Function proxy obfuscation",
+                                    variable=self.hideProxy,
+                                    bg=BG, fg=FG, selectcolor="#111111",
+                                    activebackground=BG, activeforeground=FG,
+                                    relief="flat", cursor="hand2",
+                                    font=("Segoe UI", 9))
+        proxyCheck.pack(anchor="w", pady=(4, 0))
+
         obfuscateBtn = tk.Button(mainFrame, text="Obfuscate file",
                                  command=self.obfuscate,
                                  bg=PRIMARY, fg="#0a0a0a",
@@ -109,7 +129,9 @@ class App(tk.Tk):
             obfuscator = Obfuscator()
             outputFile = obfuscator.saveFile(self.currentFile,
                                              self.hideStrings.get(),
-                                             self.hideFlow.get())
+                                             self.hideFlow.get(),
+                                             self.hideNames.get(),
+                                             self.hideProxy.get())
         except SyntaxError:
             messagebox.showerror("Invalid Python", "Could not read this file as Python.")
             return
